@@ -1,0 +1,8 @@
+{
+  "name": "Remix Dịch \u0026 Biên Tập Truyện AI v11.6.1 (1 Năm)",
+  "description": "Phiên bản v11.6.1: Tổng hợp nâng cấp hệ thống Hậu Kiểm \u0026 Cứu Hộ — sửa lỗi hệ thống dừng nhầm khi bị bộ lọc an toàn chặn âm thầm, bổ sung Translation Memory khôi phục bản dịch miễn phí, Auto-Backup định kỳ, Health-Check API và chuyển giao diện sang Tailwind build-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
