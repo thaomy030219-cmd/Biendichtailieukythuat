@@ -20,11 +20,18 @@ const loadJsZip = (): Promise<{ default: JsZipModule }> => {
 
 type PdfJsModule = typeof import('pdfjs-dist');
 let pdfjsPromise: Promise<PdfJsModule> | null = null;
+// FIX (lỗi "Setting up fake worker failed: Failed to fetch dynamically imported module"): trước
+// đây trỏ workerSrc/cMapUrl/standardFontDataUrl thẳng ra CDN jsdelivr.net — trong các môi trường
+// sandbox có giới hạn mạng nghiêm ngặt (VD: iframe Preview của AI Studio Build), trình duyệt
+// KHÔNG fetch được domain ngoài đó nên đọc PDF (đặc biệt file tiếng Trung/Nhật/Hàn cần cmaps)
+// luôn báo lỗi. Đã đóng gói sẵn worker + cmaps + standard_fonts của đúng bản pdfjs-dist đang
+// dùng vào public/pdfjs/ (xem package.json) — phục vụ cùng gốc (same-origin) với chính app, không
+// còn phụ thuộc mạng ngoài nữa, chạy được cả khi offline/trong sandbox chặn mạng.
 const loadPdfjs = (): Promise<PdfJsModule> => {
     if (!pdfjsPromise) {
         pdfjsPromise = import('pdfjs-dist').then((pdfjsLib) => {
-            // Configure PDF Worker
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs';
+            // Configure PDF Worker — phục vụ từ chính app (public/pdfjs/), không qua CDN ngoài.
+            pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
             return pdfjsLib;
         });
     }
@@ -131,12 +138,13 @@ export const parsePdf = async (file: File, onProgress?: (percent: number, msg: s
         // Một số PDF (đặc biệt PDF tiếng Nhật/Trung dùng font CID nhúng, ví dụ các bản convert
         // từ Syosetu) cần dữ liệu CMap + font chuẩn để pdfjs giải mã đúng ký tự. Thiếu 2 tham số
         // này, pdfjs âm thầm đọc được 0 ký tự ở MỌI trang (không báo lỗi), khiến toàn bộ nội dung
-        // hiện thành "[TRANG N: KHÔNG TÌM THẤY VĂN BẢN]". Trỏ tới cùng CDN đã dùng cho pdf.worker.
+        // hiện thành "[TRANG N: KHÔNG TÌM THẤY VĂN BẢN]". Phục vụ từ public/pdfjs/ (same-origin,
+        // xem loadPdfjs() ở trên) thay vì CDN ngoài — tránh lỗi mạng trong môi trường sandbox.
         const loadingTask = pdfjsLib.getDocument({
             data: arrayBuffer,
-            cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/cmaps/',
+            cMapUrl: '/pdfjs/cmaps/',
             cMapPacked: true,
-            standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/standard_fonts/',
+            standardFontDataUrl: '/pdfjs/standard_fonts/',
         });
         const pdf = await loadingTask.promise;
         const totalPages = pdf.numPages;
