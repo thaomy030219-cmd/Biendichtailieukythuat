@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { APP_FULL_TITLE } from '../changelog';
 import { ModelQuota, BatchLimits, RatioLimits } from '../types';
-import { TIER_MODELS, ACCESS_CONFIG } from '../constants';
+import { TIER_MODELS } from '../constants';
 import { DEFAULT_RATIO_LIMITS } from '../constants/ratioLimits';
 
 // --- LIVE TIMER COMPONENT (ISOLATED FOR PERFORMANCE) ---
@@ -267,7 +267,7 @@ export const Header: React.FC<HeaderProps> = (props) => {
                 <div className="flex items-center gap-2">
                     <div className="bg-gradient-to-tr from-primary-600 to-violet-600 p-1 rounded-lg text-white shadow-elevation-1"><Cpu className="w-3.5 h-3.5" /></div>
                     <div>
-                        <h1 className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-none">{APP_FULL_TITLE} <span className="text-primary-500 dark:text-primary-400 font-semibold">({ACCESS_CONFIG.EDITION})</span></h1>
+                        <h1 className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-none">{APP_FULL_TITLE}</h1>
                     </div>
                     <button onClick={props.onShowIntro} className="px-2 py-0.5 ml-2 text-[10px] font-bold bg-amber-100/50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-500 rounded-lg border border-amber-200/50 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-1">Về tác giả</button>
                     <button aria-label="Hướng dẫn sử dụng" onClick={props.onShowChangelog} className="text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-1"><HelpCircle className="w-3.5 h-3.5" /></button>

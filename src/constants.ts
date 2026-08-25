@@ -5,22 +5,9 @@ import { ModelQuota } from './types';
 export * from './prompts';
 export * from './defaultDictionary';
 
-// Cấu hình truy cập ứng dụng (Intro Page)
-// Bạn có thể chỉnh sửa mã code và thời hạn ở đây cho tiện dụng
-export const ACCESS_CONFIG = {
-  // Bật/tắt tính năng yêu cầu nhập code bảo vệ ở màn hình Intro
-  REQUIRE_CODE: true,
-  
-  // Hash SHA-256 của mật khẩu (hex) — không thể đảo ngược thành plaintext
-  PASSWORD_HASH: '2cdeb943ec144a3d96f66f6049f471e16360af2f92cf3e6d56d2fa049158765a',
-  
-  // Expiry dạng timestamp UTC (Unix timestamp ms của ngày hết hạn)
-  EXPIRY_TS: 1817053140000, // 2027-07-31T23:59:00+07:00
-
-  // Nhãn gói bản quyền, chỉ khác nhau giữa 2 bản đóng gói (6 Tháng / 1 Năm), hiển thị cạnh
-  // tên app ở Header và IntroPage để người dùng biết đang dùng gói nào.
-  EDITION: '1 Năm'
-};
+// GHI CHÚ: bản gốc từng có ACCESS_CONFIG (mã bảo vệ + ngày hết hạn) để đóng gói bán theo gói thời
+// hạn — đã bỏ hẳn vì đây giờ là công cụ cá nhân của bạn, không cần khoá/hết hạn. IntroPage.tsx
+// không còn đọc hằng số này nữa.
 
 // UPDATED v11.3.6: Adjusted RPD Limits to hard limits based on user feedback
 export const MODEL_CONFIGS: ModelQuota[] = [

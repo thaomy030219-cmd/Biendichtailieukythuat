@@ -16,7 +16,7 @@ import { useAutomation } from './hooks/useAutomation';
 import { useAppHandlers } from './hooks/useAppHandlers';
 
 import { FileStatus, RatioLimits, FileItem } from './types';
-import { generateBasePrompt, ACCESS_CONFIG } from './constants';
+import { generateBasePrompt } from './constants';
 import { DEFAULT_RATIO_LIMITS } from './constants/ratioLimits';
 import { downloadTextFile } from './utils/fileHelpers';
 import { quotaManager } from './utils/quotaManager';
@@ -186,40 +186,6 @@ const App: React.FC = () => {
   useEffect(() => {
       deepSeekKeyManager.syncKeys(core.deepseekKey);
   }, [core.deepseekKey]);
-
-  // GIÁM SÁT HẠN SỬ DỤNG NGAY CẢ KHI APP ĐANG MỞ (không đóng tab):
-  // Trước đây EXPIRY_TS chỉ được kiểm tra 1 LẦN lúc bấm "Vào Ứng Dụng" ở IntroPage. Nếu người
-  // dùng đã vào app từ trước khi hết hạn và cứ để tab mở xuyên qua thời điểm hết hạn, họ vẫn dùng
-  // được app bình thường (vì không có gì kiểm tra lại sau đó). Effect này chủ động:
-  //   1. Kiểm tra định kỳ (mỗi 30s) — đủ nhanh để không cần chờ người dùng F5 mà vẫn nhẹ tài nguyên.
-  //   2. Kiểm tra ngay khi tab được focus/visible trở lại (visibilitychange) — xử lý luôn trường
-  //      hợp máy sleep/tab bị trình duyệt "đóng băng" khiến setInterval bị trì hoãn.
-  // Khi phát hiện đã quá EXPIRY_TS, set forceShowIntro=true để App tự động render lại IntroPage
-  // (đã tự hiện thông báo "hết hạn" ngay khi mount — xem IntroPage.tsx), coi như đá người dùng
-  // ra khỏi app, chặn truy cập tiếp mà không cần họ phải tắt/mở lại tab.
-  useEffect(() => {
-      if (!ACCESS_CONFIG.EXPIRY_TS) return;
-
-      const checkExpiry = () => {
-          if (Date.now() > ACCESS_CONFIG.EXPIRY_TS) {
-              setForceShowIntro(true);
-          }
-      };
-
-      checkExpiry(); // Kiểm tra ngay lập tức (phòng trường hợp mount sau khi đã hết hạn)
-
-      const intervalId = setInterval(checkExpiry, 30000);
-
-      const handleVisibility = () => {
-          if (document.visibilityState === 'visible') checkExpiry();
-      };
-      document.addEventListener('visibilitychange', handleVisibility);
-
-      return () => {
-          clearInterval(intervalId);
-          document.removeEventListener('visibilitychange', handleVisibility);
-      };
-  }, []);
 
   if (!hasSeenIntro || forceShowIntro) {
       return <IntroPage onEnter={() => {
